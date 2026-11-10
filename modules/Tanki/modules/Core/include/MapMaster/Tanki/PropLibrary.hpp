@@ -5,6 +5,8 @@
 # include <string>
 # include <type_traits>
 
+# include "MapMaster/Tanki/Exception.hpp"
+
 namespace pugi {
 class xml_document; class xml_node;
 }  // namespace pugi
@@ -45,6 +47,60 @@ struct PropSprite::ScaleDefault <long double> { static constexpr long double val
 
 // cppcheck-suppress-begin unusedStructMember
 class PropLibrary {
+public:
+	struct Exceptions {
+		// NOLINTNEXTLINE(clazy-copyable-polymorphic)
+		struct ParsingError : MapMaster::Tanki::Exception {
+			ParsingError (const char * path, const char * description)
+				: MapMaster::Tanki::Exception ("PropLibrary failed to parse: " + std::string (path) + ". " + description)
+				, path (path), description (description)
+			{}
+
+			// NOLINTNEXTLINE(cppcoreguidelines-avoid-const-or-ref-data-members)
+			const std::string path;
+			// NOLINTNEXTLINE(cppcoreguidelines-avoid-const-or-ref-data-members)
+			const std::string description;
+		};
+
+		// NOLINTNEXTLINE(clazy-copyable-polymorphic)
+		struct LibraryXMLParsingError : ParsingError {
+			LibraryXMLParsingError (const char * path, const char * description)
+				: ParsingError (path, description)
+			{}
+		};
+
+		// NOLINTNEXTLINE(clazy-copyable-polymorphic)
+		struct ImagesXMLParsingError : ParsingError {
+			ImagesXMLParsingError (const char * path, const char * description)
+				: ParsingError (path, description)
+			{}
+		};
+
+		// NOLINTNEXTLINE(clazy-copyable-polymorphic)
+		struct PropTypeError : MapMaster::Tanki::Exception {
+			PropTypeError (
+				const char * libraryPath,
+				const char * libraryName,
+				const char * groupName,
+				const char * propName,
+				const char * type
+			)
+				: MapMaster::Tanki::Exception ("PropLibrary unknown prop type '" + std::string (type) + "'.")
+				, libraryPath (libraryPath)
+				, libraryName (libraryName)
+				, groupName (groupName)
+				, propName (propName)
+				, type (type)
+			{}
+
+			std::string libraryPath;
+			std::string libraryName;
+			std::string groupName;
+			std::string propName;
+			std::string type;
+		};
+	};
+
 public:
 	struct PropMesh {
 		std::string file;

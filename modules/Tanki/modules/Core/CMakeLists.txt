@@ -16,9 +16,11 @@ add_library (MapMaster_Module_TankiCore SHARED
 	include/MapMaster/Tanki/PropLibrary.hpp
 	include/MapMaster/Tanki/PropMetaData.hpp
 	include/MapMaster/Tanki/ResourceSettings.hpp
+	include/MapMaster/Tanki/Exception.hpp
 	src/Map.cpp
 	src/PropLibrary.cpp
 	src/PropMetaData.cpp
+	src/Exception.cpp
 )
 
 include (MapMasterBuildUtils)

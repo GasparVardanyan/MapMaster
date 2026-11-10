@@ -25,11 +25,23 @@ void PropLibrary::loadDirectory (const std::string & path) {
 	pugi::xml_parse_result parseResult = libXml.load_file (libXmlPath.c_str ());
 
 	if (pugi::xml_parse_status::status_ok != parseResult.status) {
-		std::cerr << "PropLibrary failed to parse " << libXmlPath << ". " << parseResult.description () << ".\n";
-		return;
+		throw Exceptions::LibraryXMLParsingError (
+			libXmlPath.c_str (),
+			parseResult.description ()
+		);
 	}
 
 	parseResult = imgXml.load_file (imgXmlPath.c_str ());
+
+	if (
+		   pugi::xml_parse_status::status_ok != parseResult.status
+		&& pugi::xml_parse_status::status_file_not_found != parseResult.status
+	) {
+		throw Exceptions::ImagesXMLParsingError (
+			libXmlPath.c_str (),
+			parseResult.description ()
+		);
+	}
 
 	parse (libXml.child ("library"), imgXml);
 }
@@ -112,12 +124,13 @@ void PropLibrary::parseGroup (pugi::xml_node groupXml) {
 			);
 		}
 		else {
-			std::cerr << "Unknown prop type " << propData.name () << '\n';
-			std::cout << "\tlibrary: " << m_xmlData.libraryName << '\n';
-			std::cerr << "\tgroup: " << groupXml.attribute ("name").value () << '\n';
-			std::cerr << "\tprop: " << prop.attribute ("name").value () << '\n';
-			std::cerr << "\tpath: " << path () << '\n';
-			std::terminate ();
+			throw Exceptions::PropTypeError (
+				path ().c_str (),
+				m_xmlData.libraryName.c_str (),
+				groupXml.attribute ("name").value (),
+				prop.attribute ("name").value (),
+				propData.name ()
+			);
 		}
 	}
 }
