@@ -217,7 +217,7 @@ std::shared_ptr <MapMaster::Tanki::MapRenderer <MapRendererBackend>> LoadMapRend
 		.dropCPUResources = true,
 	};
 
-	if (true || true == haveCanonicalLibraryStructure) {
+	if (true == haveCanonicalLibraryStructure) {
 		// enable collision geometry loading
 		rmap->setResourceManager (std::make_shared <typename MapRendererBackend::GPUResourceManager> (resourceSettings));
 
