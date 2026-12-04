@@ -1,6 +1,7 @@
 # include "MapMaster/Utils/Tanki.hpp"
 
 # include <algorithm>
+# include <cstddef>
 # include <exception>
 # include <filesystem>
 # include <iostream>
@@ -28,8 +29,10 @@
 # include "MapMaster/Tanki/MapRenderer.hpp" // IWYU pragma: keep
 # include "MapMaster/Tanki/MapRendererR3DBackend.hpp" // IWYU pragma: keep
 # include "MapMaster/Tanki/MapRendererRaylibBackend.hpp" // IWYU pragma: keep
+# include "MapMaster/Tanki/PropCPUResourceManager.hpp"
 # include "MapMaster/Tanki/PropLibrary.hpp"
 # include "MapMaster/Tanki/ResourceSettings.hpp"
+# include "r3d/r3d_viewport.h"
 
 namespace MapMaster::Tanki {
 class PropCPUResourceManagerR3DBackend;
@@ -52,23 +55,26 @@ void OpenMapWindow (const std::string & title, int logLevel, float scale) {
 		SetConfigFlags (FLAG_MSAA_4X_HINT);
 		InitWindow (0, 0, title.c_str ());
 		if constexpr (std::is_same_v <MapRendererBackend, MapMaster::Tanki::MapRendererR3DBackend>) {
-			R3D_Init (GetScreenWidth (), GetScreenHeight ());
+			R3D_Init ();
 
-			R3D_ENVIRONMENT_SET (ssao.enabled, true);
-			R3D_ENVIRONMENT_SET (ssao.radius, 1.0F * scale);
-			R3D_ENVIRONMENT_SET (bloom.mode, R3D_Bloom::R3D_BLOOM_SCREEN);
-			R3D_ENVIRONMENT_SET (bloom.mode, R3D_Bloom::R3D_BLOOM_SCREEN);
-			// R3D_ENVIRONMENT_SET (ssr.enabled, true);
-			R3D_ENVIRONMENT_SET (fog.mode, R3D_Fog::R3D_FOG_EXP2);
-			R3D_ENVIRONMENT_SET (fog.density, 0.0065);
-			R3D_ENVIRONMENT_SET (fog.color, (Color) { .r = 0x4A, .g = 0x3A, .b = 0x5A, .a = 0xFF });
+			R3D_Environment * env = R3D_GetEnvironment (NULL);
 
-			R3D_ENVIRONMENT_SET (ambient.color, (Color) { .r = 0x80, .g = 0x70, .b = 0x90, .a = 0xFF });
-			R3D_ENVIRONMENT_SET (ambient.energy, 0.35);
-			R3D_ENVIRONMENT_SET (background.color, (Color) {.r = 0x22, .g = 0x44, .b = 0x66, .a = 0xFF});
+			// NOLINTBEGIN(cppcoreguidelines-avoid-magic-numbers)
+			env->ssao.enabled = true;
+			env->ssao.radius = 1.0F * scale;
+			env->bloom.mode = R3D_Bloom::R3D_BLOOM_SCREEN;
+			env->ssr.enabled = true;
+			env->fog.mode = R3D_Fog::R3D_FOG_EXP2;
+			env->fog.density = 0.0065;
+			env->fog.color = (Color { .r = 0x4A, .g = 0x3A, .b = 0x5A, .a = 0xFF });
 
-			R3D_SetAntiAliasingMode (R3D_AntiAliasingMode::R3D_ANTI_ALIASING_MODE_SMAA);
-			R3D_SetAntiAliasingPreset (R3D_AntiAliasingPreset::R3D_ANTI_ALIASING_PRESET_ULTRA);
+			env->ambient.color = Color { .r = 0x80, .g = 0x70, .b = 0x90, .a = 0xFF };
+			env->ambient.energy = 0.35;
+			env->background.color = Color {.r = 0x22, .g = 0x44, .b = 0x66, .a = 0xFF};
+			// NOLINTEND(cppcoreguidelines-avoid-magic-numbers)
+
+			R3D_SetAntiAliasingMode (NULL, R3D_AntiAliasingMode::R3D_ANTI_ALIASING_MODE_SMAA);
+			R3D_SetAntiAliasingPreset (NULL, R3D_AntiAliasingPreset::R3D_ANTI_ALIASING_PRESET_ULTRA);
 		}
 	}
 }
