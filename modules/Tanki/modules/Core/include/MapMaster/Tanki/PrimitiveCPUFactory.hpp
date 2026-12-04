@@ -4,6 +4,7 @@
 # include <type_traits>
 # include <utility>
 
+# include "MapMaster/CoreUtils/SharedResourceManager.hpp"
 # include "MapMaster/Tanki/PropMetaData.hpp"
 
 namespace MapMaster::Tanki {
@@ -82,6 +83,19 @@ public:
 
 	using ColliderResource = Backend::ColliderResource;
 	using SpriteResource = Backend::SpriteResource;
+
+	template <typename ... Ts>
+	using SharedResourceManager = CoreUtils::SharedResourceManager /*<PropCPUResourceManager, Ts ...>*/;
+
+	using SpriteResourceManager = SharedResourceManager <>;
+	using TriangleColliderResourceManager = SharedResourceManager <>;
+	using BoxColliderResourceManager = SharedResourceManager <>;
+	using RectColliderResourceManager = SharedResourceManager <>;
+
+	std::shared_ptr <SpriteResource> getSharedSpriteResource ();
+
+private:
+	SpriteResourceManager m_spriteResourceManager;
 };
 
 }  // namespace MapMaster::Tanki
