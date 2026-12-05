@@ -9,6 +9,12 @@
 
 using namespace MapMaster::CoreUtils::PropCPUResourceManagerUtils;
 
+
+
+Texture Texture::FromSTBI (int width, int height, int channels, unsigned char * pixels) {
+	return {width, height, channels, pixels, stbi_image_free, true};
+}
+
 Texture Texture::FromFileHandles (Texture::FileUniquePtr diffuseFileHandle, Texture::FileUniquePtr alphaFileHandle) {
 	if (nullptr == diffuseFileHandle) {
 		return Texture::Dummy ();

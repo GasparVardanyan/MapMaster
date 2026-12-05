@@ -15,12 +15,9 @@ include (MapMasterBuildUtils)
 
 MapMaster_Build_ModuleConfig (MapMaster_Module_CoreUtils)
 
-target_link_libraries (MapMaster_Module_CoreUtils PUBLIC
-	MapMaster_External_STB
-)
-
 target_link_libraries (MapMaster_Module_CoreUtils PRIVATE
 	MapMaster_External_Assimp
+	MapMaster_External_STB
 )
 
 target_include_directories (MapMaster_Module_CoreUtils PUBLIC include)

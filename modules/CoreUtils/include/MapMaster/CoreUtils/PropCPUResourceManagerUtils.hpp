@@ -5,9 +5,9 @@
 # include <memory>
 # include <string>
 
-# include <assimp/Importer.hpp>
-# include <assimp/scene.h>
-# include <stb_image.h>
+namespace Assimp { class Importer; }
+
+extern "C" { struct aiScene; }
 
 namespace MapMaster::CoreUtils {
 
@@ -47,15 +47,12 @@ public:
 		: width (width), height (height), channels (channels), pixels (pixels, deleter), valid (valid)
 	{}
 
-	static Texture FromSTBI (int width, int height, int channels, unsigned char * pixels) {
-		return {width, height, channels, pixels, stbi_image_free, true};
-	}
+	static Texture FromSTBI (int width, int height, int channels, unsigned char * pixels);
 
 	static Texture FromFileHandles (FileUniquePtr diffuseFileHandle, FileUniquePtr alphaFileHandle);
 };
 
 struct Mesh {
-	std::shared_ptr <Assimp::Importer> importer;
 	const aiScene * scene = nullptr;
 	bool valid = false;
 
@@ -65,6 +62,9 @@ struct Mesh {
 
 protected:
 	Mesh () = default;
+
+protected:
+	std::shared_ptr <Assimp::Importer> importer;
 };
 
 struct DummyTexture : Texture {
