@@ -4,6 +4,7 @@
 # include <memory>
 
 # include <raylib.h>
+# include <r3d/r3d_core.h>
 # include <r3d/r3d_mesh.h>
 # include <r3d/r3d_mesh_data.h>
 # include <r3d/r3d_texture.h>
@@ -40,6 +41,8 @@ PropGPUResourceManagerR3DBackend::TextureResource PropGPUResourceManagerR3DBacke
 	if (4 == textureResource.meta->channels) {
 		pixelFormat = PIXELFORMAT_UNCOMPRESSED_R8G8B8A8;
 	}
+
+	R3D_SetTextureWrap (TEXTURE_WRAP_REPEAT);
 
 	t.texture = std::shared_ptr <Texture2D> (
 		new Texture2D (R3D_LoadTextureFromImage (
