@@ -243,6 +243,8 @@ std::shared_ptr <MapMaster::Tanki::MapRenderer <MapRendererBackend>> LoadMapRend
 
 		// this creates the map scene
 		rmap->loadScene (scale);
+
+		rmap->setResourceManager (std::shared_ptr <typename MapRendererBackend::GPUResourceManager> (nullptr));
 	}
 	else {
 		rmap->setResourceManager (std::make_shared <typename MapRendererBackend::GPUResourceManager> (resourceSettings));
@@ -259,7 +261,10 @@ std::shared_ptr <MapMaster::Tanki::MapRenderer <MapRendererBackend>> LoadMapRend
 		rmap->resourceManager ()->loadMapResources (* rmap->map ());
 
 		rmap->loadScene (scale);
+
+		rmap->setResourceManager (std::shared_ptr <typename MapRendererBackend::GPUResourceManager> (nullptr));
 	}
+
 
 	return rmap;
 }
