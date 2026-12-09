@@ -1,9 +1,14 @@
 # include "MapMaster/Tanki/MapRendererR3DBackend.hpp"
 
+# include <algorithm>
+# include <cassert>
+# include <iostream>
 # include <map>
 # include <memory>
+# include <stdexcept>
 # include <string>
 # include <utility>
+# include <execution>
 
 # include <raylib.h>
 # include <raymath.h>
@@ -14,8 +19,13 @@
 # include "MapMaster/Tanki/PropLibrary.hpp"
 # include "MapMaster/Tanki/PropGPUResourceManager.hpp"
 # include "MapMaster/Tanki/PropMetaData.hpp"
+# include "r3d/r3d_instance.h"
 
 using namespace MapMaster::Tanki;
+
+
+static constexpr R3D_InstanceFlags kFlags =
+    R3D_INSTANCE_POSITION | R3D_INSTANCE_ROTATION | R3D_INSTANCE_SCALE;
 
 void MapRendererR3DBackend::loadScene (float scale) {
 	m_sceneObjects = {};
@@ -78,6 +88,26 @@ void MapRendererR3DBackend::loadScene (float scale) {
 						};
 						// NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 						sceneMesh.material.albedo.texture = * sceneMesh.texture;
+
+						auto iCIt = std::find_if (std::execution::par_unseq, m_scene.instances.begin (), m_scene.instances.end (), [mesh = raylibMeshResource.mesh, texture = raylibTextureResource.texture] (const InstanceCollection & c) -> bool {
+								return c.mesh == mesh && c.texture == texture;
+						});
+						if (m_scene.instances.end () != iCIt) {
+							iCIt->positions.emplace_back (mapObject.positionX * scale, mapObject.positionY * scale, mapObject.positionZ * scale);
+							iCIt->rotations.push_back (QuaternionFromAxisAngle(Vector3{ 0.0F, 0.0F, 1.0F }, mapObject.rotationZ));
+							iCIt->scales.emplace_back (scale, scale, scale);
+						}
+						else {
+							m_scene.instances.push_back (InstanceCollection {
+								.mesh = raylibMeshResource.mesh,
+								.texture = raylibTextureResource.texture,
+								.material = R3D_GetDefaultMaterial (),
+								.positions = { Vector3 {static_cast<float>(mapObject.positionX * scale), static_cast<float>(mapObject.positionY * scale), static_cast<float>(mapObject.positionZ * scale)} },
+								.rotations = { QuaternionFromAxisAngle(Vector3{ 0.0F, 0.0F, 1.0F }, mapObject.rotationZ) },
+								.scales = { Vector3 {scale, scale, scale} }
+							});
+							m_scene.instances.back ().material.albedo.texture = * m_scene.instances.back ().texture;
+						}
 
 						for (const PropMetaData::Mesh::Collider::TriangleCollider & triangleCollider : collider.triangleColliders) {
 							sceneMesh.triangleColliders.push_back ({
@@ -167,27 +197,65 @@ void MapRendererR3DBackend::loadScene (float scale) {
 			}
 		}
 	}
+
+	std::cout << "I: " << m_scene.instances.size () << '\n';
+
+	for (InstanceCollection& col : m_scene.instances)
+	{
+		std::cout << '\t' << col.positions.size () << '\n';
+		const int n = static_cast<int>(col.positions.size());
+		assert(n > 0);
+		assert(col.positions.size() == col.rotations.size());
+		assert(col.positions.size() == col.scales.size());
+
+		col.buffer = R3D_LoadInstanceBuffer (n, kFlags);
+
+		Vector3*    p = static_cast<Vector3*>(
+			R3D_MapInstances(col.buffer, R3D_INSTANCE_POSITION, false));
+		Quaternion* r = static_cast<Quaternion*>(
+			R3D_MapInstances(col.buffer, R3D_INSTANCE_ROTATION, false));
+		Vector3*    s = static_cast<Vector3*>(
+			R3D_MapInstances(col.buffer, R3D_INSTANCE_SCALE, false));
+
+		if (p == nullptr || r == nullptr || s == nullptr) {
+			throw std::runtime_error ("E");
+		}
+
+		std::copy(col.positions.begin(), col.positions.end(), p);
+		std::copy(col.rotations.begin(), col.rotations.end(), r);
+		std::copy(col.scales.begin(),    col.scales.end(),    s);
+
+		R3D_UnmapInstances(col.buffer, kFlags);
+	}
 }
 
 void MapRendererR3DBackend::render (Camera & camera) {
+# if 1
+	for (const auto& col : m_scene.instances) {
+		const int n = static_cast<int>(col.positions.size());
+
+		R3D_DrawMeshInstanced(*col.mesh, col.material, col.buffer, n);
+	}
+# else
 	for (const SceneMesh & mesh : m_sceneObjects.meshes) {
 		R3D_DrawMeshPro (* mesh.mesh, mesh.material, mesh.transform);
 	}
-
-	for (const SceneSprite & sprite : m_sceneObjects.sprites) {
-		R3D_DrawMeshPro (* sprite.mesh, sprite.material, sprite.transform);
-		// DrawBillboardPro (
-		// 	camera,
-		// 	* sprite.texture,
-		// 	sprite.rect,
-		// 	sprite.position,
-		// 	{ .x = 0, .y = 0, .z = 1 },
-		// 	sprite.size,
-		// 	sprite.origin,
-		// 	0,
-		// 	sprite.tint
-		// );
-	}
+# endif
+	//
+	// for (const SceneSprite & sprite : m_sceneObjects.sprites) {
+	// 	R3D_DrawMeshPro (* sprite.mesh, sprite.material, sprite.transform);
+	// 	// DrawBillboardPro (
+	// 	// 	camera,
+	// 	// 	* sprite.texture,
+	// 	// 	sprite.rect,
+	// 	// 	sprite.position,
+	// 	// 	{ .x = 0, .y = 0, .z = 1 },
+	// 	// 	sprite.size,
+	// 	// 	sprite.origin,
+	// 	// 	0,
+	// 	// 	sprite.tint
+	// 	// );
+	// }
 }
 
 void MapRendererR3DBackend::renderCollisionGeometry (bool wireframe) {

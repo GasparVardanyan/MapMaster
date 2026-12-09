@@ -13,6 +13,7 @@
 # include "MapMaster/Tanki/PropCPUResourceManagerR3DBackend.hpp"
 # include "MapMaster/Tanki/PropGPUResourceManager.hpp"
 # include "MapMaster/Tanki/PropGPUResourceManagerR3DBackend.hpp"
+# include "r3d/r3d_instance.h"
 
 
 
@@ -85,6 +86,23 @@ private:
 		std::vector <SceneMesh> meshes;
 		std::vector <SceneSprite> sprites;
 	} m_sceneObjects;
+
+	struct InstanceCollection {
+		std::shared_ptr <R3D_Mesh> mesh = nullptr;
+		std::shared_ptr <Texture2D> texture = nullptr;
+		R3D_Material material = {};
+
+		std::vector <Vector3> positions;
+		std::vector <Quaternion> rotations;
+		std::vector <Vector3> scales;
+
+		std::size_t count;
+		R3D_InstanceBuffer buffer = {};
+	};
+
+	struct {
+		std::vector <InstanceCollection> instances;
+	} m_scene;
 
 	// NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
 	Color m_collisionGeometryFaceColor = {.r = 0xFF, .g = 0x7F, .b = 0x7F, .a = 0xFF};
