@@ -62,7 +62,7 @@ Texture Texture::FromFileHandles (Texture::FileUniquePtr diffuseFileHandle, Text
 	}
 }
 
-Mesh::Mesh (const std::string & path, int assimpPostProcessorSteps, unsigned int assimpImporterRemoveComponentFlags) : valid (true) {
+Mesh::Mesh (const std::string & path, unsigned int assimpPostProcessorSteps, int assimpImporterRemoveComponentFlags) : valid (true) {
 	importer = std::make_shared <Assimp::Importer> ();
 	importer->SetPropertyInteger (
 		AI_CONFIG_PP_RVC_FLAGS,
@@ -80,7 +80,7 @@ Mesh::Mesh (const std::string & path, int assimpPostProcessorSteps, unsigned int
 	}
 }
 
-DummyMesh::DummyMesh (int assimpPostProcessorSteps, unsigned int assimpImporterRemoveComponentFlags) {
+DummyMesh::DummyMesh (unsigned int assimpPostProcessorSteps, int assimpImporterRemoveComponentFlags) {
 	valid = false;
 	// NOLINTBEGIN(cppcoreguidelines-avoid-magic-numbers)
 	static const unsigned char SuzanneObj [] = {

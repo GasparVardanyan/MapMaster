@@ -58,7 +58,7 @@ struct Mesh {
 
 	using Dummy = DummyMesh;
 
-	explicit Mesh (const std::string & path, int assimpPostProcessorSteps, unsigned int assimpImporterRemoveComponentFlags);
+	explicit Mesh (const std::string & path, unsigned int assimpPostProcessorSteps, int assimpImporterRemoveComponentFlags);
 
 protected:
 	Mesh () = default;
@@ -75,7 +75,7 @@ struct DummyTexture : Texture {
 };
 
 struct DummyMesh : Mesh {
-	DummyMesh (int assimpPostProcessorSteps, unsigned int assimpImporterRemoveComponentFlags);
+	DummyMesh (unsigned int assimpPostProcessorSteps, int assimpImporterRemoveComponentFlags);
 };
 
 } // namespace PropCPUResourceManagerUtils
