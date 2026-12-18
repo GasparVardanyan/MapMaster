@@ -1,6 +1,5 @@
 # pragma once
 
-# include <raylib.h>
 # include <map>
 # include <memory>
 # include <string>
@@ -41,7 +40,7 @@ using PropLibraryNameToResourceManagerVectorMap = std::map <
 
 namespace Window {
 template <class MapRendererBackend>
-void OpenMapWindow (const std::string & title = {}, int logLevel = LOG_NONE, float scale = 1.0F);
+void OpenMapWindow (const std::string & title = {}, float scale = 1.0f, int logLevel = -1);
 template <class MapRendererBackend>
 void DrawMapRendererInCurrentWindow (std::shared_ptr <MapMaster::Tanki::MapRenderer <MapRendererBackend>> rmap, float scale = 1.0, const std::string & msg1 = {}, const std::string & msg2 = {});
 template <class MapRendererBackend>

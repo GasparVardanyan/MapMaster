@@ -45,12 +45,12 @@ namespace MapMaster::Utils::Tanki {
 
 namespace Window {
 template <class MapRendererBackend>
-void OpenMapWindow (const std::string & title, int logLevel, float scale) {
+void OpenMapWindow (const std::string & title, float scale, int logLevel) {
 	if constexpr (
 		   std::is_same_v <MapRendererBackend, MapMaster::Tanki::MapRendererRaylibBackend>
 		|| std::is_same_v <MapRendererBackend, MapMaster::Tanki::MapRendererR3DBackend>
 	) {
-		SetTraceLogLevel (logLevel);
+		SetTraceLogLevel (logLevel == -1 ? LOG_NONE : logLevel);
 		SetConfigFlags (FLAG_FULLSCREEN_MODE);
 		SetConfigFlags (FLAG_MSAA_4X_HINT);
 		InitWindow (0, 0, title.c_str ());
@@ -405,8 +405,8 @@ std::vector <std::string> FindMapLibraryNames (const MapMaster::Tanki::Map & map
 
 namespace Window {
 
-template void OpenMapWindow <MapMaster::Tanki::MapRendererRaylibBackend> (const std::string & title, int logLevel, float scale);
-template void OpenMapWindow <MapMaster::Tanki::MapRendererR3DBackend> (const std::string & title, int logLevel, float scale);
+template void OpenMapWindow <MapMaster::Tanki::MapRendererRaylibBackend> (const std::string & title, float scale, int logLevel);
+template void OpenMapWindow <MapMaster::Tanki::MapRendererR3DBackend> (const std::string & title, float scale, int logLevel);
 
 
 template void CloseMapWindow <MapMaster::Tanki::MapRendererRaylibBackend> ();

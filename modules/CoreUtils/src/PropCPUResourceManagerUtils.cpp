@@ -1,6 +1,5 @@
 # include "MapMaster/CoreUtils/PropCPUResourceManagerUtils.hpp"
 
-# include <stb_image.h>
 # include <memory>
 
 # include <assimp/Importer.hpp>

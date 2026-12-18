@@ -3,8 +3,6 @@
 # include <memory>
 # include <string>
 
-# include <raylib.h>
-
 # include "MapMaster/Utils/Tanki.hpp"
 # include "MapMaster/Tanki/MapRendererR3DBackend.hpp" // IWYU pragma: keep
 # include "MapMaster/Tanki/MapRendererRaylibBackend.hpp" // IWYU pragma: keep
@@ -24,7 +22,7 @@ static constexpr float scale = 0.005F;
 
 int main (int argc, char ** argv) {
 	// NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-	MapMaster::Utils::Tanki::Window::OpenMapWindow <MapRendererBackend> ("MapMaster", LOG_NONE);
+	MapMaster::Utils::Tanki::Window::OpenMapWindow <MapRendererBackend> ("MapMaster", scale);
 
 	std::string propLibsRoot, mapFile;
 
